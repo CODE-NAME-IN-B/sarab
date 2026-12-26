@@ -1,0 +1,38 @@
+{
+  "name": "sarab",
+  "version": "1.0.0",
+  "description": "محتويات الحزمة المضغوطة (53 صورة عالية الدقة + الخطة المعدّلة + ملف بيانات JSON جاهز للمبرمج):",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "build": "next build",
+    "dev": "next dev",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CODE-NAME-IN-B/sarab.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/CODE-NAME-IN-B/sarab/issues"
+  },
+  "homepage": "https://github.com/CODE-NAME-IN-B/sarab#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

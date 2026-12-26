@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+dist/
+
+# TypeScript cache
+tsconfig.tsbuildinfo
+
+# Local environment secrets
+.env
+.env*.local
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Agent skills cache (restore with: npx skills install)
+.agents/

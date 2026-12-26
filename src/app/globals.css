@@ -1,0 +1,457 @@
+/* Sarab Global Design System — Desert Caravan Storybook Palette (RTL Mobile-First) */
+
+:root {
+  --bg-dark: #141a33;
+  --parchment: #f1e8d6;
+  --sand: #d9b680;
+  --orange: #c4602d;
+  --indigo: #1f2a55;
+  --ink: #2b1b12;
+  --turquoise: #2f8f8b;
+  --card-red: #b23a2e;
+  --card-green: #4c7a4a;
+  --card-blue: #2f6690;
+  --card-yellow: #e0a526;
+  --card-black: #14110f;
+  --mirage: #6e4a9e;
+
+  --surface-glass: rgba(20, 26, 51, 0.78);
+  --surface-border: rgba(217, 182, 128, 0.35);
+  --text-light: #f6efe0;
+  --text-muted: #d5c8ad;
+  --touch-min: 48px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: var(--bg-dark);
+  color: var(--text-light);
+  font-family: var(--font-body), 'Cairo', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: 14px;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--sand);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+.font-heading {
+  font-family: var(--font-heading), 'Reem Kufi', serif;
+  margin: 0;
+}
+
+/* Scene backgrounds with 1200ms smooth day <-> night transition */
+.scene-shell {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
+}
+
+.scene-bg-layer {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 1200ms ease-in-out;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scene-bg-day {
+  background-image: linear-gradient(180deg, rgba(20, 26, 51, 0.55) 0%, rgba(43, 27, 18, 0.65) 100%),
+    url('/images/backgrounds/bg-camp-day.jpg');
+  opacity: 1;
+}
+
+.scene-bg-night {
+  background-image: linear-gradient(180deg, rgba(12, 16, 36, 0.68) 0%, rgba(16, 12, 30, 0.86) 100%),
+    url('/images/backgrounds/bg-camp-night.jpg');
+  opacity: 0;
+}
+
+.scene-shell--night .scene-bg-day {
+  opacity: 0;
+}
+
+.scene-shell--night .scene-bg-night {
+  opacity: 1;
+}
+
+.scene-bg-oasis {
+  background-image: linear-gradient(180deg, rgba(20, 26, 51, 0.48) 0%, rgba(20, 26, 51, 0.82) 100%),
+    url('/images/backgrounds/bg-oasis.jpg');
+  opacity: 1;
+}
+
+.scene-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 14px;
+  gap: 8px;
+}
+
+/* Reusable tactile buttons (48px min touch target) */
+.btn {
+  min-height: var(--touch-min);
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  font-weight: 800;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 140ms ease, filter 140ms ease, opacity 140ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #e5a93e 0%, #c4602d 100%);
+  color: #1c1008;
+  border-color: var(--ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.btn-secondary {
+  background: rgba(31, 42, 85, 0.92);
+  color: var(--parchment);
+  border-color: var(--surface-border);
+}
+
+.btn-ghost {
+  background: rgba(20, 26, 51, 0.55);
+  color: var(--sand);
+  border-color: rgba(217, 182, 128, 0.35);
+}
+
+.btn-danger {
+  background: var(--card-red);
+  color: #fff;
+  border-color: #f4b7ad;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Glass parchment panels */
+.panel {
+  background: var(--surface-glass);
+  border: 1.5px solid var(--surface-border);
+  border-radius: 16px;
+  padding: 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+
+.input-field {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--surface-border);
+  background: rgba(12, 16, 36, 0.85);
+  color: var(--parchment);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.input-field::placeholder {
+  color: #a99b80;
+}
+
+/* Opponent Seat Chip on Table */
+.opponents-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 400px) {
+  .opponents-grid--many {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.seat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: rgba(20, 26, 51, 0.84);
+  border: 2px solid rgba(217, 182, 128, 0.25);
+  color: var(--text-light);
+  text-align: right;
+  cursor: pointer;
+  min-height: 64px;
+  transition: transform 160ms ease, border-color 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
+}
+
+.seat-card--active {
+  border-color: var(--sand);
+  box-shadow: 0 0 0 2px rgba(217, 182, 128, 0.35);
+}
+
+.seat-card--targetable {
+  border-color: var(--card-yellow);
+  box-shadow: 0 0 14px rgba(224, 165, 38, 0.65);
+  animation: targetPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes targetPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+.seat-card--dim {
+  opacity: 0.45;
+}
+
+.seat-card--dead {
+  opacity: 0.42;
+  filter: grayscale(0.85);
+}
+
+.seat-card--mirage-ally {
+  border-color: #a982e3;
+}
+
+.seat-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.seat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1.5px solid var(--sand);
+  flex-shrink: 0;
+}
+
+.seat-name {
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--sand);
+  font-weight: 700;
+}
+
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(241, 232, 214, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--parchment);
+}
+
+.badge-chip--red { background: rgba(178, 58, 46, 0.8); }
+.badge-chip--blue { background: rgba(47, 102, 144, 0.85); }
+.badge-chip--yellow { background: rgba(224, 165, 38, 0.9); color: var(--ink); }
+.badge-chip--purple { background: rgba(110, 74, 158, 0.9); }
+
+/* Footprints resilience bar */
+.footprint-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.fp-on {
+  color: #e66859;
+}
+
+.fp-off {
+  color: rgba(241, 232, 214, 0.25);
+}
+
+/* Center piles row */
+.table-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.pile-box {
+  position: relative;
+  width: 50px;
+  height: 74px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 2px solid var(--sand);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+  background: var(--indigo);
+}
+
+.pile-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.92;
+}
+
+.pile-count {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: rgba(20, 26, 51, 0.9);
+  color: var(--parchment);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 3px;
+}
+
+/* Latest Event Log Ticker */
+.event-ticker {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(20, 26, 51, 0.86);
+  border: 1px solid rgba(217, 182, 128, 0.35);
+  color: var(--parchment);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  width: 100%;
+  text-align: right;
+}
+
+/* Hand fan (overlapping 88px mini cards) */
+.hand-fan {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px 6px 4px;
+  overflow-x: auto;
+  min-height: 152px;
+}
+
+.hand-fan > * {
+  margin-inline-start: -8px;
+}
+
+.hand-fan > *:first-child {
+  margin-inline-start: 0;
+}
+
+/* Modal overlay */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 22, 0.82);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.modal-card {
+  width: min(400px, 100%);
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: var(--bg-dark);
+  border: 2px solid var(--sand);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+/* Toast banner */
+.toast {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--parchment);
+  border: 2px solid var(--sand);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  z-index: 80;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-bg-layer,
+  .seat-card,
+  .btn {
+    transition: opacity 150ms ease !important;
+    animation: none !important;
+  }
+}

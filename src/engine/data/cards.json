@@ -1,0 +1,222 @@
+[
+  {
+    "id": "trace-1",
+    "name": "أثر",
+    "type": "red",
+    "count": 19,
+    "value": 1,
+    "image": "images/deck/red/trace-1.jpg",
+    "target": "other_alive",
+    "destination": "target_traces",
+    "ops": [{ "op": "add_trace", "amount": 1 }]
+  },
+  {
+    "id": "trace-3",
+    "name": "أثر ثقيل",
+    "type": "red",
+    "count": 5,
+    "value": 3,
+    "image": "images/deck/red/trace-3.jpg",
+    "target": "other_alive",
+    "destination": "target_traces",
+    "ops": [{ "op": "add_trace", "amount": 3 }]
+  },
+  {
+    "id": "trace-7",
+    "name": "البصمة",
+    "type": "red",
+    "count": 1,
+    "value": 7,
+    "image": "images/deck/red/trace-7.jpg",
+    "target": "other_alive",
+    "destination": "target_traces",
+    "ops": [{ "op": "add_trace", "amount": 7 }]
+  },
+  {
+    "id": "salt-load-10",
+    "name": "حِمل ملح",
+    "type": "red",
+    "count": 2,
+    "value": 10,
+    "image": "images/deck/red/salt-load-10.jpg",
+    "target": "other_alive",
+    "destination": "target_traces",
+    "ops": [{ "op": "add_trace", "amount": 10 }]
+  },
+  {
+    "id": "salt-pile-15",
+    "name": "ركام الملح",
+    "type": "red",
+    "count": 1,
+    "value": 15,
+    "image": "images/deck/red/salt-pile-15.jpg",
+    "target": "other_alive",
+    "destination": "target_traces",
+    "ops": [{ "op": "add_trace", "amount": 15 }]
+  },
+  {
+    "id": "wind",
+    "name": "ريح تمحو",
+    "type": "green",
+    "count": 4,
+    "image": "images/deck/green/wind.jpg",
+    "target": "other_alive",
+    "destination": "burn",
+    "ops": [{ "op": "erase_traces" }]
+  },
+  {
+    "id": "nap",
+    "name": "قيلولة",
+    "type": "green",
+    "count": 3,
+    "image": "images/deck/green/nap.jpg",
+    "target": "other_alive",
+    "destination": "burn",
+    "ops": [{ "op": "skip_turn" }]
+  },
+  {
+    "id": "fire",
+    "name": "حريق الخيمة",
+    "type": "green",
+    "count": 1,
+    "image": "images/deck/green/fire.jpg",
+    "target": "other_alive",
+    "destination": "burn",
+    "ops": [{ "op": "burn_hand" }]
+  },
+  {
+    "id": "swap",
+    "name": "تبديل الأحمال",
+    "type": "green",
+    "count": 1,
+    "image": "images/deck/green/swap.jpg",
+    "target": "two_other_alive",
+    "destination": "burn",
+    "ops": [{ "op": "transfer_hand" }]
+  },
+  {
+    "id": "saddlebag",
+    "name": "الخُرج",
+    "type": "green",
+    "count": 2,
+    "image": "images/deck/green/saddlebag.jpg",
+    "target": "other_alive",
+    "destination": "burn",
+    "ops": [{ "op": "saddlebag_choice" }]
+  },
+  {
+    "id": "untie",
+    "name": "فك العقدة",
+    "type": "green",
+    "count": 3,
+    "image": "images/deck/green/untie.jpg",
+    "target": "other_alive_with_blue",
+    "destination": "burn",
+    "ops": [{ "op": "untie_blue" }]
+  },
+  {
+    "id": "dinar-card",
+    "name": "دينار الملح",
+    "type": "green",
+    "count": 3,
+    "image": "images/icons/dinar.jpg",
+    "target": "other_alive_non_darwish",
+    "destination": "burn",
+    "ops": [{ "op": "give_dinar", "amount": 1 }]
+  },
+  {
+    "id": "oasis-breath",
+    "name": "نفَس الواحة",
+    "type": "green",
+    "count": 1,
+    "image": "images/deck/green/oasis-breath.jpg",
+    "target": "eliminated_human",
+    "destination": "burn",
+    "costDinars": 7,
+    "ops": [{ "op": "revive_human" }]
+  },
+  {
+    "id": "rope",
+    "name": "الحبل",
+    "type": "blue",
+    "count": 2,
+    "image": "images/deck/blue/rope.jpg",
+    "target": "other_alive",
+    "destination": "target_blue",
+    "ops": [{ "op": "attach_blue", "blueKind": "rope" }]
+  },
+  {
+    "id": "tongue",
+    "name": "عقدة اللسان",
+    "type": "blue",
+    "count": 1,
+    "image": "images/deck/blue/tongue.jpg",
+    "target": "other_alive",
+    "destination": "target_blue",
+    "ops": [{ "op": "attach_blue", "blueKind": "tongue" }]
+  },
+  {
+    "id": "shackle",
+    "name": "القيد",
+    "type": "blue",
+    "count": 3,
+    "image": "images/deck/blue/shackle.jpg",
+    "target": "other_alive",
+    "destination": "target_blue",
+    "ops": [{ "op": "attach_blue", "blueKind": "shackle" }]
+  },
+  {
+    "id": "last-moment",
+    "name": "آخر لحظة",
+    "type": "yellow",
+    "count": 2,
+    "image": "images/deck/yellow/last-moment.jpg",
+    "target": "self",
+    "destination": "removed",
+    "window": "resilience",
+    "ops": [{ "op": "reflect_traces" }]
+  },
+  {
+    "id": "guard-hand",
+    "name": "يد الحارس",
+    "type": "yellow",
+    "count": 3,
+    "image": "images/deck/yellow/guard-hand.jpg",
+    "target": "stack_top",
+    "destination": "removed",
+    "window": "response",
+    "ops": [{ "op": "counter_top" }]
+  },
+  {
+    "id": "mirror",
+    "name": "مرآة",
+    "type": "yellow",
+    "count": 2,
+    "image": "images/deck/yellow/mirror.jpg",
+    "target": "other_alive_8plus",
+    "destination": "removed",
+    "window": "any",
+    "ops": [{ "op": "reveal_shadow_of_target" }]
+  },
+  {
+    "id": "night",
+    "name": "ليلة السراب",
+    "type": "black",
+    "count": 1,
+    "image": "images/deck/black/night.jpg",
+    "target": "none",
+    "destination": "burn",
+    "fixedBottom": true,
+    "ops": [{ "op": "start_night" }]
+  },
+  {
+    "id": "qibli",
+    "name": "هبّة القبلي",
+    "type": "black",
+    "count": 1,
+    "image": "images/deck/black/qibli.jpg",
+    "target": "none",
+    "destination": "burn",
+    "ops": [{ "op": "trigger_qibli" }]
+  }
+]
