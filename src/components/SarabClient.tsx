@@ -71,7 +71,7 @@ export function SarabClient() {
     };
   }, []);
 
-  // Local mode paced bot loop.
+  // Local mode paced bot loop (fast, crisp UNO/Baloot pacing — zero 5s spam when player has no yellow card!).
   useEffect(() => {
     if (mode !== 'local' || screen !== 'game') return;
     const timer = setInterval(() => {
@@ -80,6 +80,9 @@ export function SarabClient() {
 
       let acted = false;
       const bots = game.players.filter((p) => p.id !== localSelfId && p.alive);
+      const human = game.players.find((p) => p.id === localSelfId);
+      const humanShackled = Boolean(human?.blueCards.some((b) => b.defId === 'shackle'));
+      const humanCanYellow = Boolean(human && human.alive && !(human.character.defId === 'mabrouka' && !humanShackled));
 
       if (game.phase === 'dawn') {
         for (const bot of bots) {
@@ -104,30 +107,53 @@ export function SarabClient() {
           }
         }
       } else if (game.phase === 'response_window') {
+        // Resolve all bot responses in one clean batch (stop if a bot actually fires Guard Hand so player sees it).
+        let botPlayedCounter = false;
         for (const bot of bots) {
           if (game.responsePassedPlayerIds.includes(bot.id)) continue;
           const a = chooseBotAction(game, bot.id);
           if (a && applyAction(game, a).ok) {
             acted = true;
-            break;
+            if (a.type === 'play_card') {
+              botPlayedCounter = true;
+              break;
+            }
           }
         }
-        if (!acted) {
-          const tick = applyAction(game, { type: 'tick_timers', deltaMs: 650 });
-          if (tick.ok) acted = true;
+        if (!botPlayedCounter && game.phase === 'response_window') {
+          const hasGuardHand = Boolean(humanCanYellow && human?.hand.some((c) => c.defId === 'guard-hand'));
+          if (hasGuardHand) {
+            // Player actually has a playable Guard Hand: keep real 5s window ticking.
+            if (applyAction(game, { type: 'tick_timers', deltaMs: 900 }).ok) acted = true;
+          } else {
+            // Player has no Guard Hand in solo mode: resolve immediately so game flows like UNO/Baloot!
+            if (applyAction(game, { type: 'resolve_response_window' }).ok) acted = true;
+          }
         }
       } else if (game.phase === 'resilience_window' && game.pendingResilience) {
+        let botPlayedLM = false;
         for (const bot of bots) {
           if (game.pendingResilience.passedPlayerIds.includes(bot.id)) continue;
           const a = chooseBotAction(game, bot.id);
           if (a && applyAction(game, a).ok) {
             acted = true;
-            break;
+            if (a.type === 'play_card') {
+              botPlayedLM = true;
+              break;
+            }
           }
         }
-        if (!acted) {
-          const tick = applyAction(game, { type: 'tick_timers', deltaMs: 650 });
-          if (tick.ok) acted = true;
+        if (!botPlayedLM && game.phase === 'resilience_window' && game.pendingResilience) {
+          const isHumanTargetWithLM = Boolean(
+            humanCanYellow &&
+              game.pendingResilience.targetId === localSelfId &&
+              human?.hand.some((c) => c.defId === 'last-moment'),
+          );
+          if (isHumanTargetWithLM) {
+            if (applyAction(game, { type: 'tick_timers', deltaMs: 900 }).ok) acted = true;
+          } else {
+            if (applyAction(game, { type: 'resolve_resilience_yellow' }).ok) acted = true;
+          }
         }
       } else if (game.phase === 'resilience_choose_shadow' && game.pendingResilience) {
         if (game.pendingResilience.chooserId !== localSelfId) {
@@ -138,34 +164,31 @@ export function SarabClient() {
         for (const bot of bots) {
           if (game.pendingNight.votes[bot.id]) continue;
           const a = chooseBotAction(game, bot.id);
-          if (a && applyAction(game, a).ok) {
-            acted = true;
-            break;
-          }
+          if (a && applyAction(game, a).ok) acted = true;
         }
       } else if (game.phase === 'night_guide' && game.pendingNight) {
         for (const bot of bots) {
           const a = chooseBotAction(game, bot.id);
-          if (a && applyAction(game, a).ok) {
-            acted = true;
-            break;
-          }
+          if (a && applyAction(game, a).ok) acted = true;
         }
       } else if (game.phase === 'night_risk' && game.pendingNight) {
         for (const bot of bots) {
-          if (game.pendingNight.riskDecisions[bot.id]) continue;
-          const a = chooseBotAction(game, bot.id);
-          if (a && applyAction(game, a).ok) {
-            acted = true;
-            break;
+          if (
+            game.pendingNight.riskDecisions[bot.id] ||
+            bot.id === game.pendingNight.protectedPlayerId ||
+            bot.id === game.pendingNight.wanisSelfProtectedPlayerId
+          ) {
+            continue;
           }
+          const a = chooseBotAction(game, bot.id);
+          if (a && applyAction(game, a).ok) acted = true;
         }
       }
 
       if (acted) {
         setLocalView(getPlayerView(game, localSelfId));
       }
-    }, 650);
+    }, 900);
     return () => clearInterval(timer);
   }, [mode, screen]);
 
