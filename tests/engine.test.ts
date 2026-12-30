@@ -714,21 +714,32 @@ describe('Sarab Phase 1 — Core mechanics, characters & privacy', () => {
       (p) => !hasMirageShadow(p) && p.id !== tracker.id,
     )!;
 
-    // Human view must not expose other hands or unrevealed shadows.
+    // Human view must show OWN shadows (kind/seal) while NEVER exposing other players' hands or unrevealed shadows.
     const humanView = getPlayerView(state, human.id);
     for (const pv of humanView.players) {
       if (pv.id !== human.id) {
         expect(pv.hand).toBeUndefined();
+        for (const sv of pv.shadows) {
+          expect(sv.kind).toBeUndefined();
+          expect(sv.seal).toBeUndefined();
+        }
       } else {
         expect(pv.hand?.length).toBe(human.hand.length);
-      }
-      for (const sv of pv.shadows) {
-        expect(sv.kind).toBeUndefined();
-        expect(sv.seal).toBeUndefined();
+        for (const sv of pv.shadows) {
+          expect(sv.kind).toBeDefined();
+        }
       }
       expect(pv.isMirageAlly).toBeUndefined();
     }
     expect('deck' in humanView).toBe(false);
+
+    // Reordering own shadows accepts valid permutation and rejects duplicates/foreign IDs.
+    const origIds = human.shadows.map((s) => s.id);
+    const reversedIds = [...origIds].reverse();
+    expect(applyAction(state, { type: 'reorder_shadows', playerId: human.id, shadowIds: reversedIds }).ok).toBe(true);
+    expect(getPlayerView(state, human.id).players.find((p) => p.id === human.id)!.shadows.map((s) => s.id)).toEqual(reversedIds);
+    expect(applyAction(state, { type: 'reorder_shadows', playerId: human.id, shadowIds: [origIds[0]!, origIds[0]!, ...origIds.slice(2)] }).ok).toBe(false);
+    expect(applyAction(state, { type: 'reorder_shadows', playerId: human.id, shadowIds: [mirage.shadows[0]!.id, ...origIds.slice(1)] }).ok).toBe(false);
 
     // Mirage sees mirage allies; Tracker sees mirageVotes during night_vote.
     const mirageView = getPlayerView(state, mirage.id);
@@ -900,10 +911,10 @@ describe('Sarab Phase 1 — card-game skill mandatory checks', () => {
         for (const pv of view.players) {
           if (pv.id !== viewer.id) {
             expect(pv.hand).toBeUndefined();
-          }
-          for (const sv of pv.shadows) {
-            if (!sv.revealed && !(viewer.knownShadows[sv.id])) {
-              expect(sv.kind).toBeUndefined();
+            for (const sv of pv.shadows) {
+              if (!sv.revealed && !(viewer.knownShadows[sv.id])) {
+                expect(sv.kind).toBeUndefined();
+              }
             }
           }
         }

@@ -826,11 +826,190 @@ h2,
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
 }
 
+/* Player's own visible 6 shadow cards (artwork + slot number + seal + tap to inspect/reorder) */
+.self-shadows-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+
+.self-shadow-tile {
+  position: relative;
+  aspect-ratio: 2 / 2.6;
+  max-height: 54px;
+  width: 100%;
+  padding: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid rgba(217, 182, 128, 0.55);
+  background: var(--bg-dark);
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.self-shadow-tile:active {
+  transform: scale(0.95);
+}
+
+.self-shadow-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.self-shadow-tile--mirage {
+  border-color: #a982e3;
+  box-shadow: 0 0 8px rgba(155, 114, 212, 0.65);
+}
+
+.self-shadow-tile--guide {
+  border-color: var(--turquoise);
+  box-shadow: 0 0 8px rgba(47, 143, 139, 0.65);
+}
+
+.self-shadow-tile--tracker {
+  border-color: var(--card-yellow);
+  box-shadow: 0 0 8px rgba(224, 165, 38, 0.65);
+}
+
+.self-shadow-tile--revealed {
+  outline: 2px solid #f6efe0;
+  outline-offset: -2px;
+  opacity: 0.72;
+}
+
+.self-shadow-num {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(14, 18, 36, 0.88);
+  color: var(--parchment);
+  font-size: 9px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.self-shadow-seal {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--parchment);
+  background: #fff;
+}
+
+.self-shadow-seal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+.self-shadow-tag {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: rgba(14, 18, 36, 0.9);
+  color: var(--parchment);
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+  padding: 1px 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Reorder & Inspect 6 Shadows Modal */
+.reorder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reorder-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(12, 16, 36, 0.86);
+  border: 2px solid rgba(217, 182, 128, 0.35);
+}
+
+.reorder-card--selected {
+  border-color: var(--card-yellow);
+  box-shadow: 0 0 14px rgba(224, 165, 38, 0.65);
+}
+
+.reorder-card--mirage {
+  border-color: #a982e3;
+}
+
+.reorder-card--guide {
+  border-color: var(--turquoise);
+}
+
+.reorder-card--tracker {
+  border-color: var(--card-yellow);
+}
+
+.reorder-card-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 2.7;
+  border-radius: 8px;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+  background: var(--bg-dark);
+  cursor: pointer;
+}
+
+.reorder-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.reorder-arrows {
+  display: flex;
+  gap: 4px;
+}
+
+.reorder-arrow-btn {
+  flex: 1;
+  min-height: 30px;
+  border-radius: 7px;
+  border: 1px solid rgba(217, 182, 128, 0.35);
+  background: rgba(31, 42, 85, 0.9);
+  color: var(--parchment);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reorder-arrow-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene-bg-layer,
   .arc-avatar-wrap,
   .played-card-face,
   .hand-card-slot,
+  .self-shadow-tile,
   .btn {
     transition: opacity 150ms ease !important;
     animation: none !important;

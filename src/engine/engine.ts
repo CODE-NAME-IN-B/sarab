@@ -857,6 +857,27 @@ export function applyAction(state: GameState, action: GameAction): ActionResult 
       return ok(state, prevEvents);
     }
 
+    case 'reorder_shadows': {
+      if (state.phase === 'ended') return fail('اللعبة انتهت');
+      const p = getPlayer(state, action.playerId);
+      if (!p) return fail('اللاعب غير موجود');
+      if (action.shadowIds.length !== p.shadows.length) {
+        return fail('عدد الظلال غير مطابق');
+      }
+      const byId = new Map(p.shadows.map((s) => [s.id, s]));
+      const next: ShadowCard[] = [];
+      const seen = new Set<string>();
+      for (const sid of action.shadowIds) {
+        if (seen.has(sid)) return fail('تكرار في معرّف الظل');
+        const found = byId.get(sid);
+        if (!found) return fail('ظل غير صالح');
+        seen.add(sid);
+        next.push(found);
+      }
+      p.shadows = next;
+      return ok(state, prevEvents);
+    }
+
     case 'set_disconnected': {
       const p = getPlayer(state, action.playerId);
       if (!p) return fail('اللاعب غير موجود');
@@ -930,12 +951,13 @@ export function getPlayerView(state: GameState, viewerId: string): PlayerView {
   const viewerIsTracker = isTrackerPlayer(viewer);
 
   const players: PlayerPublicView[] = state.players.map((p) => {
+    const isSelf = p.id === viewerId;
     const charDef = getCharacterDef(p.character.defId);
     const shadows: PlayerShadowView[] = p.shadows.map((s) => {
-      if (s.revealed) {
+      if (s.revealed || isSelf) {
         return {
           id: s.id,
-          revealed: true,
+          revealed: s.revealed,
           kind: s.kind,
           ...(s.seal ? { seal: s.seal } : {}),
         };
@@ -951,8 +973,6 @@ export function getPlayerView(state: GameState, viewerId: string): PlayerView {
       }
       return { id: s.id, revealed: false };
     });
-
-    const isSelf = p.id === viewerId;
     return {
       id: p.id,
       name: p.name,

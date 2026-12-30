@@ -319,6 +319,7 @@ export type GameAction =
   | { type: 'night_finalize_protection' }
   | { type: 'night_risk_decision'; playerId: string; decision: 'reveal' | 'risk'; shadowId?: string }
   | { type: 'night_finalize_risk' }
+  | { type: 'reorder_shadows'; playerId: string; shadowIds: string[] }
   | { type: 'set_disconnected'; playerId: string; disconnected: boolean }
   | { type: 'tick_timers'; deltaMs: number };
 

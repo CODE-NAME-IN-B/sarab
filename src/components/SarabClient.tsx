@@ -6,7 +6,7 @@ import { chooseBotAction } from '@/engine/bot';
 import type { GameAction, GameState, PlayerView } from '@/engine/types';
 import type { RoomEventPayload, RoomLobbySnapshot } from '@/lib/roomStore';
 import { VoiceMeshManager } from '@/lib/voice';
-import { BACK_IMAGES } from '@/lib/cardMeta';
+import { BACK_IMAGES, SEAL_IMAGES, SEAL_LABELS, SHADOW_IMAGES, SHADOW_LABELS } from '@/lib/cardMeta';
 import { CharacterCard } from './Card';
 import { GameTable } from './GameTable';
 import { CopyIcon, MicIcon, MicOffIcon, ShareIcon } from './Icons';
@@ -630,12 +630,48 @@ export function SarabClient() {
           {roleRevealed ? (
             <div style={{ display: 'grid', justifyItems: 'center', gap: 12 }}>
               <CharacterCard characterId={me.characterId} />
-              <div className="panel" style={{ textAlign: 'center', width: '100%' }}>
+              <div className="panel" style={{ textAlign: 'center', width: '100%', display: 'grid', gap: 8 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: isMirage ? '#c7a4f5' : 'var(--sand)' }}>
                   {isMirage ? 'تحمل ظل سراب — أنت مع فريق السراب' : 'أنت مع القافلة (تحقّق من ظلالك)'}
                 </div>
-                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-                  الظلال الستة مخفية عن الجميع حتى تُكشف أو تُفحص بدينار.
+                <div className="self-shadows-row" aria-label="ظلالك الستة">
+                  {me.shadows.map((s, idx) => {
+                    const kind = s.kind ?? 'human';
+                    const shortLabel =
+                      kind === 'mirage'
+                        ? 'سراب'
+                        : kind === 'guide'
+                          ? 'دليل'
+                          : kind === 'tracker'
+                            ? 'قصّاص'
+                            : 'مسافر';
+                    return (
+                      <div
+                        key={s.id}
+                        className={[
+                          'self-shadow-tile',
+                          kind === 'mirage' ? 'self-shadow-tile--mirage' : '',
+                          kind === 'guide' ? 'self-shadow-tile--guide' : '',
+                          kind === 'tracker' ? 'self-shadow-tile--tracker' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        title={SHADOW_LABELS[kind]}
+                      >
+                        <img src={SHADOW_IMAGES[kind]} alt={SHADOW_LABELS[kind]} />
+                        <span className="self-shadow-num">{idx + 1}</span>
+                        {s.seal && (
+                          <span className="self-shadow-seal" title={SEAL_LABELS[s.seal]}>
+                            <img src={SEAL_IMAGES[s.seal]} alt={SEAL_LABELS[s.seal]} />
+                          </span>
+                        )}
+                        <span className="self-shadow-tag">{shortLabel}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                  أنت وحدك ترى رسمات ظلالك الستة ويمكنك إعادة ترتيبها في الطاولة.
                 </div>
               </div>
             </div>

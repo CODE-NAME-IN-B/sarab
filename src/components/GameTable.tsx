@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getCardDef, getCharacterDef } from '@/engine/data';
 import type { CardDefId, CardInstance, GameAction, PlayerPublicView, PlayerView } from '@/engine/types';
 import { sarabAudio } from '@/lib/audio';
-import { BACK_IMAGES, CARD_TEXT, SHADOW_LABELS } from '@/lib/cardMeta';
+import { BACK_IMAGES, CARD_TEXT, SEAL_IMAGES, SEAL_LABELS, SHADOW_IMAGES, SHADOW_LABELS } from '@/lib/cardMeta';
 import { CharacterCard, DeckCard, ShadowFlipCard } from './Card';
 import {
   BoneIcon,
@@ -85,6 +85,8 @@ export function GameTable({
   const [inspectCharId, setInspectCharId] = useState<PlayerPublicView['characterId'] | null>(null);
   const [showLog, setShowLog] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showShadowsModal, setShowShadowsModal] = useState(false);
+  const [reorderPickIdx, setReorderPickIdx] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [sfxMuted, setSfxMuted] = useState(false);
   const [stampedPlayerId, setStampedPlayerId] = useState<string | null>(null);
@@ -773,21 +775,14 @@ export function GameTable({
             </button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-              <div className="micro-shadows" aria-label="ظلالك الستة">
-                {me.shadows.map((s) => (
-                  <span
-                    key={s.id}
-                    className={[
-                      'micro-sh',
-                      s.revealed ? (s.kind === 'mirage' ? 'micro-sh--mirage' : 'micro-sh--human') : '',
-                      !s.revealed && s.kind ? 'micro-sh--known' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    title={s.kind ? SHADOW_LABELS[s.kind] : 'ظل مخفي'}
-                  />
-                ))}
-              </div>
+              <button
+                type="button"
+                className="badge-chip"
+                onClick={() => setShowShadowsModal(true)}
+                style={{ cursor: 'pointer', border: '1px solid rgba(217,182,128,0.45)', padding: '3px 7px' }}
+              >
+                رتّب ظلالك
+              </button>
               <span className="badge-chip badge-chip--yellow" style={{ fontSize: 12, padding: '2px 7px' }}>
                 <DinarIcon size={12} /> {me.dinars}
               </span>
@@ -802,6 +797,51 @@ export function GameTable({
                 </span>
               )}
             </div>
+          </div>
+
+          {/* Your Own 6 Shadow Cards — Real Artwork Always Visible ONLY To You (tap to inspect/reorder) */}
+          <div className="self-shadows-row" aria-label="ظلالك الستة (اضغط للترتيب)">
+            {me.shadows.map((s, idx) => {
+              const kind = s.kind ?? 'human';
+              const shortLabel = s.revealed
+                ? 'مكشوف'
+                : kind === 'mirage'
+                  ? 'سراب'
+                  : kind === 'guide'
+                    ? 'دليل'
+                    : kind === 'tracker'
+                      ? 'قصّاص'
+                      : 'مسافر';
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setReorderPickIdx(null);
+                    setShowShadowsModal(true);
+                  }}
+                  className={[
+                    'self-shadow-tile',
+                    kind === 'mirage' ? 'self-shadow-tile--mirage' : '',
+                    kind === 'guide' ? 'self-shadow-tile--guide' : '',
+                    kind === 'tracker' ? 'self-shadow-tile--tracker' : '',
+                    s.revealed ? 'self-shadow-tile--revealed' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  aria-label={`ظل ${idx + 1}: ${SHADOW_LABELS[kind]}${s.seal ? ` (${SEAL_LABELS[s.seal]})` : ''}${s.revealed ? ' - مكشوف' : ' - مقلوب عن الآخرين'}`}
+                >
+                  <img src={SHADOW_IMAGES[kind]} alt={SHADOW_LABELS[kind]} draggable={false} />
+                  <span className="self-shadow-num">{idx + 1}</span>
+                  {s.seal && (
+                    <span className="self-shadow-seal" title={SEAL_LABELS[s.seal]}>
+                      <img src={SEAL_IMAGES[s.seal]} alt={SEAL_LABELS[s.seal]} draggable={false} />
+                    </span>
+                  )}
+                  <span className="self-shadow-tag">{shortLabel}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Curved Fanned Hand (Baloot / UNO arc) */}
@@ -1064,21 +1104,21 @@ export function GameTable({
         </div>
       )}
 
-      {/* Night Risk Reveal Shadow Modal */}
+      {/* Night Risk Reveal Shadow Modal (shows YOUR real artwork so you know which card you flip!) */}
       {riskShadowModal && (
         <div className="modal-backdrop" onClick={() => setRiskShadowModal(false)}>
-          <div className="modal-card" style={{ alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ fontSize: 20 }}>اختر ظلاً لكشفه</h2>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-              {me.shadows
-                .filter((s) => !s.revealed)
-                .map((s) => (
-                  <ShadowFlipCard
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ fontSize: 20, textAlign: 'center', color: 'var(--sand)' }}>اختر ظلاً لكشفه للجميع</h2>
+            <div className="reorder-grid">
+              {me.shadows.map((s, idx) => {
+                if (s.revealed) return null;
+                const kind = s.kind ?? 'human';
+                return (
+                  <button
                     key={s.id}
-                    revealed={false}
-                    kind={s.kind}
-                    size="lg"
-                    selectable
+                    type="button"
+                    className={`reorder-card ${kind === 'mirage' ? 'reorder-card--mirage' : kind === 'guide' ? 'reorder-card--guide' : kind === 'tracker' ? 'reorder-card--tracker' : ''}`}
+                    style={{ cursor: 'pointer', color: 'var(--parchment)', textAlign: 'center' }}
                     onClick={() => {
                       onAction({
                         type: 'night_risk_decision',
@@ -1088,11 +1128,152 @@ export function GameTable({
                       });
                       setRiskShadowModal(false);
                     }}
-                  />
-                ))}
+                  >
+                    <div className="reorder-card-art">
+                      <img src={SHADOW_IMAGES[kind]} alt={SHADOW_LABELS[kind]} />
+                      <span className="self-shadow-num">{idx + 1}</span>
+                      {s.seal && (
+                        <span className="self-shadow-seal">
+                          <img src={SEAL_IMAGES[s.seal]} alt={SEAL_LABELS[s.seal]} />
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 11, fontWeight: 800 }}>{SHADOW_LABELS[kind]}</div>
+                  </button>
+                );
+              })}
             </div>
             <button type="button" className="btn btn-ghost btn-full" onClick={() => setRiskShadowModal(false)}>
               إلغاء
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Inspect & Reorder Own 6 Shadows Modal */}
+      {showShadowsModal && (
+        <div
+          className="modal-backdrop"
+          onClick={() => {
+            setReorderPickIdx(null);
+            setShowShadowsModal(false);
+          }}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 style={{ fontSize: 20, color: 'var(--sand)' }}>ظلالك الستة (تراها وحدك)</h2>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                style={{ minHeight: 38, padding: '0 10px' }}
+                onClick={() => {
+                  setReorderPickIdx(null);
+                  setShowShadowsModal(false);
+                }}
+                aria-label="إغلاق"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
+              {reorderPickIdx === null
+                ? 'اضغط بطاقتين لتبديل مكانهما، أو استعمل الأسهم لإعادة الترتيب.'
+                : `اختر بطاقة أخرى لتبديلها مع الظل رقم ${reorderPickIdx + 1}`}
+            </div>
+            <div className="reorder-grid">
+              {me.shadows.map((s, idx) => {
+                const kind = s.kind ?? 'human';
+                const isSelected = reorderPickIdx === idx;
+                const swapWith = (otherIdx: number) => {
+                  if (otherIdx < 0 || otherIdx >= me.shadows.length || otherIdx === idx) return;
+                  const ids = me.shadows.map((x) => x.id);
+                  const tmp = ids[idx]!;
+                  ids[idx] = ids[otherIdx]!;
+                  ids[otherIdx] = tmp;
+                  onAction({ type: 'reorder_shadows', playerId: selfId, shadowIds: ids });
+                };
+
+                return (
+                  <div
+                    key={s.id}
+                    className={[
+                      'reorder-card',
+                      isSelected ? 'reorder-card--selected' : '',
+                      kind === 'mirage' ? 'reorder-card--mirage' : '',
+                      kind === 'guide' ? 'reorder-card--guide' : '',
+                      kind === 'tracker' ? 'reorder-card--tracker' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <button
+                      type="button"
+                      className="reorder-card-art"
+                      onClick={() => {
+                        if (reorderPickIdx === null) {
+                          setReorderPickIdx(idx);
+                        } else if (reorderPickIdx === idx) {
+                          setReorderPickIdx(null);
+                        } else {
+                          const ids = me.shadows.map((x) => x.id);
+                          const tmp = ids[reorderPickIdx]!;
+                          ids[reorderPickIdx] = ids[idx]!;
+                          ids[idx] = tmp;
+                          onAction({ type: 'reorder_shadows', playerId: selfId, shadowIds: ids });
+                          setReorderPickIdx(null);
+                        }
+                      }}
+                    >
+                      <img src={SHADOW_IMAGES[kind]} alt={SHADOW_LABELS[kind]} />
+                      <span className="self-shadow-num">{idx + 1}</span>
+                      {s.seal && (
+                        <span className="self-shadow-seal" title={SEAL_LABELS[s.seal]}>
+                          <img src={SEAL_IMAGES[s.seal]} alt={SEAL_LABELS[s.seal]} />
+                        </span>
+                      )}
+                      {s.revealed && <span className="self-shadow-tag">مكشوف للكل</span>}
+                    </button>
+                    <div style={{ textAlign: 'center', fontSize: 11, fontWeight: 800, color: 'var(--parchment)' }}>
+                      {SHADOW_LABELS[kind]}
+                    </div>
+                    {s.seal && (
+                      <div style={{ textAlign: 'center', fontSize: 10, color: 'var(--sand)' }}>
+                        {SEAL_LABELS[s.seal]}
+                      </div>
+                    )}
+                    <div className="reorder-arrows">
+                      <button
+                        type="button"
+                        className="reorder-arrow-btn"
+                        disabled={idx === 0}
+                        onClick={() => swapWith(idx - 1)}
+                        aria-label="تحريك لليمين"
+                      >
+                        ▶
+                      </button>
+                      <button
+                        type="button"
+                        className="reorder-arrow-btn"
+                        disabled={idx === me.shadows.length - 1}
+                        onClick={() => swapWith(idx + 1)}
+                        aria-label="تحريك لليسار"
+                      >
+                        ◀
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary btn-full"
+              onClick={() => {
+                setReorderPickIdx(null);
+                setShowShadowsModal(false);
+              }}
+            >
+              تم
             </button>
           </div>
         </div>
